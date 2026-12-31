@@ -9,3 +9,8 @@
 //! shows how to use it, and the
 //! [design document](https://github.com/HybridChild/strip-sequencer/blob/main/docs/DESIGN.md)
 //! gives the reasons behind it.
+
+mod color;
+mod fixed;
+
+pub use color::{Color, lerp};

@@ -1,3 +1,6 @@
+mod common;
+
+use common::channels;
 use strip_sequencer::{Color, lerp};
 
 /// Levels where a blend is most likely to go wrong: both ends of a channel, and either side of
@@ -5,19 +8,6 @@ use strip_sequencer::{Color, lerp};
 const LEVELS: [u16; 12] = [
     0, 1, 254, 255, 256, 257, 12345, 32767, 32768, 65280, 65534, 65535,
 ];
-
-/// The red, green, blue and white of a color. Its channels are private, so they are read from
-/// its `Debug` output.
-fn channels(color: Color) -> [u16; 4] {
-    let text = format!("{color:?}");
-    let mut numbers = text
-        .split(|c: char| !c.is_ascii_digit())
-        .filter(|number| !number.is_empty())
-        .map(|number| number.parse().unwrap());
-    let channels = std::array::from_fn(|_| numbers.next().unwrap());
-    assert_eq!(numbers.next(), None, "{text} has more than four numbers");
-    channels
-}
 
 #[test]
 fn a_blend_starts_at_the_first_level_and_ends_at_the_second() {

@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+
+# Runs the checks that CI runs: every step, or only the ones named as arguments.
+# Usage: scripts/ci-local [fmt] [clippy] [test] [docs] [no_std] [analyzer]
+
+set -e
+cd "$(dirname "$0")/.."
+
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Whether a target is installed, with a warning if it is not
+has_target() {
+    if ! rustup target list --installed | grep -qx "$1"; then
+        echo -e "${YELLOW}⚠${NC} $1 is not installed, skipping $2"
+        echo "    Install with: rustup target add $1"
+        return 1
+    fi
+}
+
+step_fmt() {
+    cargo fmt --all -- --check
+    (cd tools/binary-analyzer/test-binary && cargo fmt -- --check)
+}
+
+step_clippy() {
+    cargo clippy --all-targets -- -D warnings
+    cargo clippy --all-targets --all-features -- -D warnings
+
+    # Without --all-targets, which needs the `test` crate that bare-metal targets lack
+    if has_target thumbv6m-none-eabi "the binary analyzer"; then
+        (cd tools/binary-analyzer/test-binary && cargo clippy -- -D warnings)
+    fi
+}
+
+step_test() {
+    cargo test
+}
+
+step_docs() {
+    RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+    RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
+}
+
+# Cortex-M0+ and Cortex-M4F
+step_no_std() {
+    for target in thumbv6m-none-eabi thumbv7em-none-eabihf; do
+        if has_target "$target" "its no_std build"; then
+            cargo build --target "$target" --lib --release
+            cargo build --target "$target" --lib --release --all-features
+        fi
+    done
+}
+
+step_analyzer() {
+    tools/binary-analyzer/analyze.sh
+}
+
+[ $# -gt 0 ] || set -- fmt clippy test docs no_std analyzer
+
+for step in "$@"; do
+    if ! declare -F "step_$step" > /dev/null; then
+        echo "Unknown step: $step" >&2
+        exit 2
+    fi
+    echo -e "${BLUE}▶${NC} $step"
+    "step_$step"
+done
+
+echo -e "${GREEN}✓ Passed:${NC} $*"

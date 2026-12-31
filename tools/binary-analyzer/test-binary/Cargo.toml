@@ -1,0 +1,15 @@
+[package]
+name = "strip-sequencer-binary-test"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+strip-sequencer = { path = "../../.." }
+
+# Never strip the binary: `analyze.sh` reads its symbols, and would find nothing wrong.
+[profile.release]
+opt-level = "z"      # Optimize for size
+lto = true           # Link-time optimization, which drops what is never called
+codegen-units = 1    # Better optimization (single compilation unit)
+panic = "abort"      # Smaller panic handler

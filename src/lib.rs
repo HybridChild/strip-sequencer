@@ -10,7 +10,15 @@
 //! [design document](https://github.com/HybridChild/strip-sequencer/blob/main/docs/DESIGN.md)
 //! gives the reasons behind it.
 
+mod builder;
 mod color;
 mod fixed;
+mod sample;
+mod sequence;
+mod transition;
 
+pub use builder::{SequenceBuilder, SequenceError};
 pub use color::{Color, lerp};
+pub use sample::{Hold, Sample};
+pub use sequence::{Sequence, SequenceBuf};
+pub use transition::Transition;

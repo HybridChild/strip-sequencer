@@ -10,3 +10,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `Color`, with 16 bits for each of red, green, blue and white. `Color::rgb()`, `rgbw()`, `rgb8()` and `hsv()` make one, and `Color::lerp()` blends two.
 - `lerp()`, which blends two levels as `Color::lerp()` blends the channels of a color.
+- `SequenceBuilder`, which makes a sequence of fades and holds, endless or repeated a number of times. In a `static`, `build_const()` turns a broken rule into a compile error that names it, and at run time `build()` returns it as a `SequenceError`.
+- `Sequence` and `SequenceBuf`, the description of an animation. `Sequence::at()` returns a `Sample`: the color at a place on the timeline, and a `Hold` that says how long it stays.
+- `Transition`, the curve of a fade. `ease()` applies it to a value of your own.

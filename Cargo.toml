@@ -1,0 +1,21 @@
+[package]
+name = "strip-sequencer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["Esben Dueholm Nørgaard"]
+license = "MIT OR Apache-2.0"
+description = "A lightweight Rust library for animating WS2812-style addressable LED strips through programmable color sequences"
+repository = "https://github.com/HybridChild/strip-sequencer"
+documentation = "https://docs.rs/strip-sequencer"
+readme = "README.md"
+keywords = ["embedded", "led", "ws2812", "animation", "no-std"]
+categories = ["embedded", "no-std"]
+include = ["/src/**/*.rs", "/tests/**/*.rs", "/docs/*.md", "/README.md", "/CHANGELOG.md", "/LICENSE-*"]
+
+[features]
+default = []
+defmt = ["dep:defmt"]
+
+[dependencies]
+defmt = { version = "1.0.1", optional = true }

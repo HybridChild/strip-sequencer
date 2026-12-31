@@ -1,0 +1,10 @@
+.claude/
+.vscode/
+.DS_Store
+
+Cargo.lock
+target
+
+/tmp
+/notes
+/TODO.md

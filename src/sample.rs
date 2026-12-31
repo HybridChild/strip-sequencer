@@ -14,6 +14,14 @@ pub struct Sample {
     pub hold: Hold,
 }
 
+impl Sample {
+    /// What shows with no sequence loaded.
+    pub(crate) const NOTHING: Self = Self {
+        color: Color::BLACK,
+        hold: Hold::Forever,
+    };
+}
+
 /// How long something stays as it is.
 ///
 /// Nothing changes before a hold has passed, but it can still be the same afterwards. A hold

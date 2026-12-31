@@ -3,7 +3,6 @@
 use core::num::NonZeroU32;
 
 use crate::builder::MAX_DURATION_MS;
-use crate::color::Color;
 use crate::fixed::wrap_64;
 use crate::sample::{Hold, Sample};
 use crate::sequence::{Ends, Sequence};
@@ -169,8 +168,8 @@ impl<S: AsRef<Sequence>> Sequencer<S> {
     /// before the start and goes on after the end, up to 2^30 ms in either direction, which is
     /// about 12.4 days.
     ///
-    /// With nothing loaded it runs in a loop of 2^29 ms, so a function that draws from the time
-    /// alone needs no sequence.
+    /// With nothing loaded it runs in a loop of 2^29 ms, so a [`ColorFn`](crate::ColorFn) that
+    /// draws from the time alone needs no sequence.
     pub fn playhead(&self, now: u64) -> i32 {
         let position = self.position(now);
         let loop_ms = match self.sequence() {
@@ -189,10 +188,7 @@ impl<S: AsRef<Sequence>> Sequencer<S> {
     /// While the playhead stands still, that is forever. With nothing loaded the color is black.
     pub fn sample(&self, now: u64) -> Sample {
         let Some(sequence) = self.sequence() else {
-            return Sample {
-                color: Color::BLACK,
-                hold: Hold::Forever,
-            };
+            return Sample::NOTHING;
         };
         let mut sample = sequence.at(self.playhead(now));
         // The sequence answers as if the playhead were moving.
@@ -211,7 +207,8 @@ impl<S: AsRef<Sequence>> Sequencer<S> {
         }
     }
 
-    fn sequence(&self) -> Option<&Sequence> {
+    /// The sequence that is loaded.
+    pub(crate) fn sequence(&self) -> Option<&Sequence> {
         match &self.slot {
             Slot::Empty => None,
             Slot::Borrowed(sequence) => Some(sequence),

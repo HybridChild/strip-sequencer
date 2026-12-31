@@ -8,7 +8,8 @@ use core::hint::black_box;
 use core::panic::PanicInfo;
 
 use strip_sequencer::{
-    Color, Hold, Sequence, SequenceBuf, SequenceBuilder, SequenceError, Sequencer, Transition, lerp,
+    Color, Hold, Sample, Segment, Sequence, SequenceBuf, SequenceBuilder, SequenceError, Sequencer,
+    Strip, Transition, hash, lerp,
 };
 
 #[panic_handler]
@@ -22,6 +23,7 @@ pub extern "C" fn _start() -> ! {
         colors();
         sequences();
         sequencers();
+        strips();
     }
 }
 
@@ -94,6 +96,38 @@ fn play<S: AsRef<Sequence>>(seq: &mut Sequencer<S>) {
     black_box(seq.is_playing());
     black_box(seq.playhead(black_box(5)));
     black_box(seq.sample(black_box(6)));
+}
+
+fn strips() {
+    let mut strip: Strip<30> = black_box(Strip::new());
+    let segment = Segment::new(black_box(0..30), black_box(0));
+    for segment in [
+        segment.pixel_delay_ms(black_box(1)),
+        segment.spread_ms(black_box(2)),
+        segment.color_fn(black_box(scattered)),
+    ] {
+        if let Err(error) = black_box(&mut strip).add(black_box(segment)) {
+            let _ = write!(Discard, "{error}");
+        }
+    }
+    black_box(&mut strip).remove(black_box(1));
+    black_box(&mut strip).set_brightness(black_box(2));
+
+    show(&strip, &[Sequencer::new(), Sequencer::new()]);
+    show(&strip, &[Sequencer::<SequenceBuf<4>>::with_storage()]);
+    black_box(&mut strip).remove_all();
+}
+
+fn show<S: AsRef<Sequence>>(strip: &Strip<30>, seqs: &[Sequencer<S>]) {
+    black_box(black_box(strip).finished(black_box(0), black_box(seqs), black_box(1)));
+    let mut rgb = [[0; 3]; 30];
+    black_box(black_box(strip).render(black_box(&mut rgb), black_box(seqs), black_box(2)));
+    let mut rgbw = [[0; 4]; 30];
+    black_box(black_box(strip).render(black_box(&mut rgbw), black_box(seqs), black_box(3)));
+}
+
+fn scattered(playhead_ms: i32, index: u16, _count: u16) -> Sample {
+    BLINK.at(playhead_ms.wrapping_sub((hash(index.into()) >> 22) as i32))
 }
 
 /// Something to display an error on.

@@ -1,4 +1,4 @@
-//! Colors, and the blend that every fade is made of.
+//! Colors, the blend that every fade is made of, and the way from a color to the bytes of a pixel.
 
 use crate::fixed::div_65535;
 
@@ -111,4 +111,53 @@ impl Color {
             w: lerp(a.w, b.w, t),
         }
     }
+
+    /// Returns the bytes of a pixel that shows this color: red, green, blue and white, or as many
+    /// of them as fit in `C`.
+    pub(crate) fn to_bytes<const C: usize>(self, brightness: u8) -> [u8; C] {
+        let mut bytes = [0; C];
+        for (byte, channel) in bytes.iter_mut().zip([self.r, self.g, self.b, self.w]) {
+            *byte = emitted(channel, brightness);
+        }
+        bytes
+    }
+}
+
+/// Returns the light to emit for a channel, which is where its 16 bits become 8.
+///
+/// Brightness comes first, while the channel still has 16 bits, and then gamma. The other way
+/// around, a brightness of 128 would halve the light, which looks far brighter than half.
+fn emitted(channel: u16, brightness: u8) -> u8 {
+    // The top byte of `channel * brightness / 255`, or one more. With 1 added to the brightness,
+    // the division is a shift, and 255 still leaves every level as it is and 0 makes it black.
+    let level = (u32::from(channel) * (u32::from(brightness) + 1)) >> 16;
+    // The level is at most 255 already. The cast shows the compiler that it is inside the table,
+    // so no panic is linked.
+    GAMMA[usize::from(level as u8)]
+}
+
+/// The light that looks as bright as each level, which is `255 * (level / 255)^2.5` rounded to
+/// the nearest.
+static GAMMA: [u8; 256] = gamma_table();
+
+/// Works out [`GAMMA`] without floating point, which an exponent of 2.5 allows, because `x^2.5` is
+/// the square root of `x^5`.
+///
+/// The light is the largest `n` for which `n - 1/2` is at most the exact value. With both sides
+/// doubled and squared, that is `(2n - 1)^2 * 255^3 <= 4 * level^5`.
+///
+/// Never call it outside a `static`: it counts in 64 bits.
+const fn gamma_table() -> [u8; 256] {
+    let mut table = [0; 256];
+    let mut level = 0;
+    while level < 256 {
+        let limit = 4 * (level as u64).pow(5);
+        let mut n: u64 = 0;
+        while n < 255 && (2 * n + 1).pow(2) * 255_u64.pow(3) <= limit {
+            n += 1;
+        }
+        table[level] = n as u8;
+        level += 1;
+    }
+    table
 }

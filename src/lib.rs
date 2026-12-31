@@ -15,10 +15,12 @@ mod color;
 mod fixed;
 mod sample;
 mod sequence;
+mod sequencer;
 mod transition;
 
 pub use builder::{SequenceBuilder, SequenceError};
 pub use color::{Color, lerp};
 pub use sample::{Hold, Sample};
 pub use sequence::{Sequence, SequenceBuf};
+pub use sequencer::{NoStorage, Sequencer};
 pub use transition::Transition;

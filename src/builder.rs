@@ -11,7 +11,7 @@ use crate::transition::Transition;
 ///
 /// It leaves room in an `i32` for a playhead past the end of the sequence, and for the lag of a
 /// pixel on top of that.
-const MAX_DURATION_MS: u32 = 1 << 29;
+pub(crate) const MAX_DURATION_MS: u32 = 1 << 29;
 
 /// Fills the room that a sequence does not use, and is never read.
 const UNUSED_STEP: Step = Step {

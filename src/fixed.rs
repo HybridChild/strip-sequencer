@@ -17,13 +17,44 @@ pub(crate) const fn div_65535(x: u32) -> u32 {
 /// Returns where `n` falls in a loop from 0 to `d − 1`.
 ///
 /// Never write `n % d`: with a sign it is negative for every `n` below 0, and that is where a
-/// pixel that lags looks. The remainder is taken of the distance from 0, and counted back from
-/// `d` for an `n` below it.
+/// pixel that lags looks.
 pub(crate) fn wrap(n: i32, d: NonZeroU32) -> u32 {
-    let remainder = n.unsigned_abs() % d;
-    if n < 0 && remainder != 0 {
+    place_in_loop(n.unsigned_abs() % d, n < 0, d)
+}
+
+/// Does what [`wrap()`] does for a 64-bit `n`, and takes a `d` of at most 2^31.
+pub(crate) fn wrap_64(n: i64, d: NonZeroU32) -> u32 {
+    place_in_loop(remainder_64(n.unsigned_abs(), d), n < 0, d)
+}
+
+/// Returns the place in a loop of a number whose distance from 0 leaves `remainder`, which is
+/// counted back from `d` for a number below 0.
+fn place_in_loop(remainder: u32, below_0: bool, d: NonZeroU32) -> u32 {
+    if below_0 && remainder != 0 {
         d.get() - remainder
     } else {
         remainder
     }
+}
+
+/// Returns `n % d`, for a `d` of at most 2^31.
+///
+/// Never write the remainder itself: in 64 bits it is a library call on every Cortex-M. This is
+/// long division in base 2. A 32-bit remainder reduces the high word, and then the bits of the
+/// low word are brought down one at a time, each doubling what is left over. That stays below
+/// `d`, so doubling it and adding a bit fits a `u32`. It takes the same time for every `n`, so a
+/// frame never costs more because the device has been running for long.
+///
+/// Never bring down several bits at a time with a `%` for each group: a Cortex-M0 has no divide
+/// instruction, so each of them is a library call.
+fn remainder_64(n: u64, d: NonZeroU32) -> u32 {
+    let low = n as u32;
+    let mut remainder = (n >> 32) as u32 % d;
+    for bit in (0..32).rev() {
+        remainder = (remainder << 1) | ((low >> bit) & 1);
+        if remainder >= d.get() {
+            remainder -= d.get();
+        }
+    }
+    remainder
 }

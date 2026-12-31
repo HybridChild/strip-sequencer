@@ -8,7 +8,7 @@ use core::hint::black_box;
 use core::panic::PanicInfo;
 
 use strip_sequencer::{
-    Color, Hold, Sequence, SequenceBuf, SequenceBuilder, SequenceError, Transition, lerp,
+    Color, Hold, Sequence, SequenceBuf, SequenceBuilder, SequenceError, Sequencer, Transition, lerp,
 };
 
 #[panic_handler]
@@ -21,6 +21,7 @@ pub extern "C" fn _start() -> ! {
     loop {
         colors();
         sequences();
+        sequencers();
     }
 }
 
@@ -70,6 +71,29 @@ fn built_at_run_time() -> Result<SequenceBuf<4>, SequenceError> {
         );
     }
     builder.repeat(black_box(1)).build()
+}
+
+fn sequencers() {
+    let mut borrowing = Sequencer::new();
+    borrowing.load(black_box(&BLINK));
+    play(&mut borrowing);
+
+    let mut owning = Sequencer::<SequenceBuf<4>>::with_storage();
+    if let Ok(sequence) = built_at_run_time() {
+        owning.load_owned(sequence);
+    }
+    play(&mut owning);
+}
+
+fn play<S: AsRef<Sequence>>(seq: &mut Sequencer<S>) {
+    black_box(&mut *seq).play(black_box(1));
+    black_box(&mut *seq).pause(black_box(2));
+    black_box(&mut *seq).seek(black_box(3));
+    black_box(&mut *seq).play(black_box(4));
+    let seq: &Sequencer<S> = black_box(seq);
+    black_box(seq.is_playing());
+    black_box(seq.playhead(black_box(5)));
+    black_box(seq.sample(black_box(6)));
 }
 
 /// Something to display an error on.

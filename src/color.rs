@@ -7,6 +7,9 @@ use crate::fixed::div_65535;
 /// This is what [`Color::lerp()`] does to each channel, for a function that blends something
 /// other than a color, such as a height. It is exact at both ends, and never steps backwards
 /// as `t` grows.
+// Always inlined, because optimizing for size would make a call of it for every channel of every
+// fading pixel, and the call is as long as the blend.
+#[inline(always)]
 pub const fn lerp(a: u16, b: u16, t: u16) -> u16 {
     // The weights add up to 65535, so the sum is at most 65535², which `div_65535()` can take.
     // Never write `a + (b - a) * t / 65535`: where `b` is below `a`, it needs a sign.
@@ -104,6 +107,14 @@ impl Color {
     /// Every channel is blended on its own, white included, as [`lerp()`] does. Halfway looks
     /// halfway to the eye, and does not emit half the light.
     pub const fn lerp(a: Self, b: Self, t: u16) -> Self {
+        Self::blend(&a, &b, t)
+    }
+
+    /// Does what [`lerp()`](Self::lerp) does, for the pixel loop.
+    ///
+    /// Never take the colors by value here: one is 8 bytes, so the compiler makes it a 64-bit
+    /// number and shifts the channels out of that, which takes longer than to blend one of them.
+    pub(crate) const fn blend(a: &Self, b: &Self, t: u16) -> Self {
         Self {
             r: lerp(a.r, b.r, t),
             g: lerp(a.g, b.g, t),
@@ -116,7 +127,9 @@ impl Color {
     /// of them as fit in `C`.
     pub(crate) fn to_bytes<const C: usize>(self, brightness: u8) -> [u8; C] {
         let mut bytes = [0; C];
-        for (byte, channel) in bytes.iter_mut().zip([self.r, self.g, self.b, self.w]) {
+        // Never leave out the `&`: an array that is iterated by value makes a function call for
+        // every channel of every pixel when optimizing for size.
+        for (byte, &channel) in bytes.iter_mut().zip(&[self.r, self.g, self.b, self.w]) {
             *byte = emitted(channel, brightness);
         }
         bytes

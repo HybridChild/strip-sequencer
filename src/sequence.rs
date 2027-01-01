@@ -86,12 +86,16 @@ impl Sequence {
     /// before 0 in the same way. A finite one shows its start color before 0, with a hold until
     /// it starts, and its landing color from its end on, forever.
     pub fn at(&self, playhead_ms: i32) -> Sample {
-        let last_color = self.steps().last().map_or(Color::BLACK, |step| step.color);
+        let last_color = self
+            .steps()
+            .last()
+            .map_or(&Color::BLACK, |step| &step.color);
 
         // How far into its pass the playhead is, and what the first step fades from. Only the
         // first pass of a finite sequence begins at the start color. Every other pass begins
-        // where the one before it ended.
-        let (mut elapsed, mut from) = match self.ends {
+        // where the one before it ended. `from` is a reference, or every pixel would copy a color
+        // out of each step that it passes.
+        let (mut elapsed, mut from) = match &self.ends {
             Ends::Endless => (wrap(playhead_ms, self.loop_ms), last_color),
             Ends::Finite {
                 total_ms,
@@ -101,13 +105,13 @@ impl Sequence {
                 let distance = playhead_ms.unsigned_abs();
                 if playhead_ms < 0 {
                     return Sample {
-                        color: start_color,
+                        color: *start_color,
                         hold: Hold::for_ms(distance),
                     };
                 }
-                if distance >= total_ms {
+                if distance >= *total_ms {
                     return Sample {
-                        color: landing_color,
+                        color: *landing_color,
                         hold: Hold::Forever,
                     };
                 }
@@ -127,9 +131,9 @@ impl Sequence {
                         hold: Hold::for_ms(step.duration_ms - elapsed),
                     },
                     Some(transition) => Sample {
-                        color: Color::lerp(
+                        color: Color::blend(
                             from,
-                            step.color,
+                            &step.color,
                             transition.ease(progress(elapsed, step.duration_ms)),
                         ),
                         hold: Hold::Changing,
@@ -138,12 +142,12 @@ impl Sequence {
             }
             // Also past a step of 0 ms, which is never shown, but is what the next fades from.
             elapsed -= step.duration_ms;
-            from = step.color;
+            from = &step.color;
         }
 
         // Never reached, because `elapsed` started below the sum of the durations.
         Sample {
-            color: from,
+            color: *from,
             hold: Hold::Changing,
         }
     }

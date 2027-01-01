@@ -1,6 +1,6 @@
 # Design
 
-**strip-sequencer** turns the description of an animation and the time into the pixels of an addressable LED strip. It writes the colors into an array, and says when the next one changes. It is a `no_std` crate with no heap, no floating point, no `unsafe` and no required dependencies.
+**strip-sequencer** turns the description of an animation and the time into the pixels of an addressable LED strip. It writes the colors into an array, and says when they next change. It is a `no_std` crate with no heap, no floating point, no `unsafe` and no required dependencies.
 
 This document explains why the crate works the way it does, for anyone who wants to change it or judge whether it fits. A reason that concerns a single declaration is in that declaration's rustdoc, and how the crate is used is in [FEATURES.md](FEATURES.md).
 
@@ -252,7 +252,7 @@ The price is an argument more in `render()` and `finished()`, and that a segment
 
 **A channel has 16 bits, and only the pixels have 8.** A slow fade between two dim colors crosses few 8-bit levels, and rounding on the way would show.
 
-**Every color has a white channel, and the pixels decide whether it is sent.** Strips such as the SK6812 have a white LED in every pixel, and white is set, faded and dimmed like the other three. Pixels of four bytes receive it, and pixels of three leave it out, so one firmware can drive a strip of each kind. The price falls on strips that have no white LED. It is 4 bytes for every step, and a fourth channel to blend in every fade: on an [RP2040](../reports/rp2040_benchmarks.md), a frame takes 1 to 10% longer than with white taken out of `Color`.
+**Every color has a white channel, and the pixels decide whether it is sent.** Strips such as the SK6812 have a white LED in every pixel, and white is set, faded and dimmed like the other three. Pixels of four bytes receive it, and pixels of three leave it out, so one firmware can drive a strip of each kind. The price falls on strips that have no white LED. It is 4 bytes for every step, and a fourth channel to blend in every fade: in the [scenarios of the benchmark](../tools/benchmark/README.md#the-scenarios), a frame takes an RP2040 1 to 10% longer than with white taken out of `Color`.
 
 **Never make white a cargo feature.** It looks like the way to spare RGB strips that price. But cargo turns a feature on for the whole program as soon as one crate asks for it, so the type behind every color would change under code that never asked. Every test and every measurement would also have to be made twice.
 

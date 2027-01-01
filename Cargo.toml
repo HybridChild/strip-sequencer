@@ -17,6 +17,9 @@ include = ["/src/**/*.rs", "/tests/**/*.rs", "/docs/*.md", "/README.md", "/CHANG
 default = []
 defmt = ["dep:defmt"]
 
+[package.metadata.docs.rs]
+all-features = true
+
 [dependencies]
 defmt = { version = "1.0.1", optional = true }
 

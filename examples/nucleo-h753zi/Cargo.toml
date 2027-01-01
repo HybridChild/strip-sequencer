@@ -1,0 +1,24 @@
+[package]
+name = "strip-sequencer-nucleo-h753zi"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+strip-sequencer = { path = "../.." }
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7.5"
+defmt = "1.0.1"
+defmt-rtt = "1.1.0"
+panic-probe = { version = "1.0.0", features = ["print-defmt"] }
+
+embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread", "defmt"] }
+embassy-time = { version = "0.5.0", features = ["defmt", "defmt-timestamp-uptime", "tick-hz-32_768"] }
+# The RAM of its `memory-x` is the AXI SRAM. DMA1 cannot reach the DTCM, which other linker scripts use.
+embassy-stm32 = { version = "0.6.0", features = ["stm32h753zi", "time-driver-any", "exti", "memory-x", "defmt"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = 2              # Keep symbols for probe-rs

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Runs the checks that CI runs: every step, or only the ones named as arguments.
-# Usage: scripts/ci-local [fmt] [clippy] [test] [docs] [no_std] [analyzer]
+# Usage: scripts/ci-local [fmt] [clippy] [test] [docs] [no_std] [analyzer] [examples]
 
 set -e
 cd "$(dirname "$0")/.."
@@ -25,6 +25,7 @@ step_fmt() {
     # Part of no target, so cargo does not find it
     rustfmt --check --edition 2024 tests/docs/harness.rs
     for crate in \
+        examples/nucleo-h753zi \
         tools/benchmark/rp2040 \
         tools/benchmark/rp2350 \
         tools/binary-analyzer/test-binary; do
@@ -70,7 +71,13 @@ step_analyzer() {
     tools/binary-analyzer/analyze.sh
 }
 
-[ $# -gt 0 ] || set -- fmt clippy test docs no_std analyzer
+step_examples() {
+    if has_target thumbv7em-none-eabihf "the examples"; then
+        (cd examples/nucleo-h753zi && cargo clippy -- -D warnings && cargo build --release)
+    fi
+}
+
+[ $# -gt 0 ] || set -- fmt clippy test docs no_std analyzer examples
 
 for step in "$@"; do
     if ! declare -F "step_$step" > /dev/null; then

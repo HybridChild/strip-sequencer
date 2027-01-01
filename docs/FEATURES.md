@@ -1,6 +1,6 @@
 # Features
 
-**strip-sequencer** turns the description of an animation and the time into the pixels of an addressable LED strip. This guide introduces its features one at a time, each building on the ones before it, and ends with [recipes](#recipes) for the common effects. Why the crate works this way is in [DESIGN.md](DESIGN.md).
+**strip-sequencer** turns the description of an animation and the time into the pixels of an addressable LED strip. This guide introduces its features one at a time, each building on the ones before it, and ends with [recipes](#recipes) for the common effects. Why the crate works this way is in [DESIGN.md](DESIGN.md), and complete programs are in the [examples](../examples/README.md).
 
 Four types do the work, and each builds on the one before it:
 
@@ -432,6 +432,8 @@ One for an RGBW strip has a pixel type of its own, so convert on the way:
 ```rust
 leds_rgbw.write(pixels_rgbw.iter().map(|&[r, g, b, w]| RGBW { r, g, b, a: White(w) })).unwrap();
 ```
+
+Embassy has no driver for these strips on an STM32, but the examples have [one](../examples/nucleo-h753zi/src/ws2812.rs) that you can copy. It takes `&pixels` of three bytes or of four.
 
 To write to a peripheral yourself, take the bytes in the order of the chip:
 

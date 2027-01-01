@@ -13,6 +13,8 @@ Each fact has one home. Correct it there rather than restating it elsewhere, thi
 | [docs/DESIGN.md](docs/DESIGN.md) | The mechanism, the priorities, the non-goals, and the decisions with their prices | changing behavior, or assessing the crate |
 | rustdoc | The contract of a single declaration, and the reason behind it | changing that declaration |
 | [tools/binary-analyzer/README.md](tools/binary-analyzer/README.md) | What the library must never link, and how that is checked | adding a public function |
+| [tools/benchmark/README.md](tools/benchmark/README.md) | How the cycles of a frame are measured | changing the pixel loop |
+| [reports/](reports/) | What the crate costs in flash, RAM and cycles, written by the two tools | quoting a number |
 | [CHANGELOG.md](CHANGELOG.md) | User-visible changes, under `[Unreleased]` until a release | finishing a user-visible change |
 
 ## Invariants of `src/`

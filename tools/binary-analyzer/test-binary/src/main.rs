@@ -36,6 +36,18 @@ fn colors() {
     black_box(lerp(black_box(1), black_box(2), black_box(3)));
 }
 
+// `generate_report.sh` reads the sizes of the types from the symbols of these.
+#[used]
+static SEQUENCE: SequenceBuf<1> = SequenceBuilder::new().hold(Color::RED, 1).build_const();
+#[used]
+static SEQUENCER: Sequencer = Sequencer::new();
+#[used]
+static OWNING_SEQUENCER: Sequencer<SequenceBuf<2>> = Sequencer::with_storage();
+#[used]
+static SEGMENT: Segment = Segment::new(0..1, 0);
+#[used]
+static STRIP: Strip<30> = Strip::new();
+
 static BLINK: SequenceBuf<2> = SequenceBuilder::new()
     .hold(Color::RED, 500)
     .hold(Color::BLACK, 500)

@@ -161,8 +161,8 @@ When two good properties pull against each other, the higher one wins. Each has 
 1. **Every pixel shows what the description says for this instant**, in the first frame and in a late one, before the start and after the end, and whichever way the animation runs. The price is a 64-bit clock, which an application with a 32-bit tick has to extend.
 2. **There is one mechanism, no list of effects, and one build of the crate.** The price is that the crate remembers nothing about a pixel, so an effect that builds on its own last frame keeps that memory in the application, and that every color carries a white channel, whether or not the strip has one.
 3. **A malformed animation does not compile, and nothing in the frame loop can fail.** The price is two ways to finish a builder: `build_const()` and `build()`.
-4. **The cost of a frame is bounded, low on a Cortex-M0, and measured.** The price is arithmetic written by hand, in place of a 64-bit remainder and a division by 65535.
-5. **Flash and RAM are spent on the properties above.** Channels of 16 bits, for example, make a step 16 bytes.
+4. **The cost of a frame is bounded, low on a Cortex-M0, and measured.** Drawing 60 fading pixels takes an RP2040 [0.2 ms](../reports/rp2040_benchmarks.md#optimized-for-size) when built for size, where sending them to a WS2812 takes 1.8 ms. The price is arithmetic written by hand, in place of a 64-bit remainder and a division by 65535.
+5. **Flash and RAM are spent on the properties above.** Channels of 16 bits, for example, make a step [16 bytes](../reports/binary_report.md#data).
 
 ### Time
 
@@ -246,13 +246,13 @@ The price is an argument more in `render()` and `finished()`, and that a segment
 
 **Only `add()` can fail.** A full list is a mistake in the code or a condition to handle, and only the application knows which, so `add()` returns a `Result` and ignoring it is a warning. The price is an `unwrap()` where the segments are fixed. Everything in the frame loop has a defined result instead: a segment that runs past the end of the strip is clipped, and removing one that is not there does nothing.
 
-**The number of segments has a default.** Each takes 16 bytes on a 32-bit target, so room for four is cheap enough that most applications never have to think about it.
+**The number of segments has a default.** Each takes [16 bytes](../reports/binary_report.md#data) on a 32-bit target, so room for four is cheap enough that most applications never have to think about it.
 
 ### Color
 
 **A channel has 16 bits, and only the pixels have 8.** A slow fade between two dim colors crosses few 8-bit levels, and rounding on the way would show.
 
-**Every color has a white channel, and the pixels decide whether it is sent.** Strips such as the SK6812 have a white LED in every pixel, and white is set, faded and dimmed like the other three. Pixels of four bytes receive it, and pixels of three leave it out, so one firmware can drive a strip of each kind. The price is 4 bytes for every step, and a fourth channel to blend in every fade, for strips that have no white LED.
+**Every color has a white channel, and the pixels decide whether it is sent.** Strips such as the SK6812 have a white LED in every pixel, and white is set, faded and dimmed like the other three. Pixels of four bytes receive it, and pixels of three leave it out, so one firmware can drive a strip of each kind. The price falls on strips that have no white LED. It is 4 bytes for every step, and a fourth channel to blend in every fade: on an [RP2040](../reports/rp2040_benchmarks.md), a frame takes 1 to 10% longer than with white taken out of `Color`.
 
 **Never make white a cargo feature.** It looks like the way to spare RGB strips that price. But cargo turns a feature on for the whole program as soon as one crate asks for it, so the type behind every color would change under code that never asked. Every test and every measurement would also have to be made twice.
 

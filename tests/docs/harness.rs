@@ -1,5 +1,7 @@
-//! The tests of the guide. `../docs.rs` makes a crate of this file and the code in
-//! `docs/FEATURES.md`.
+//! The tests of the README and the guide. `../docs.rs` makes a crate of this file and the code in
+//! `README.md` and `docs/FEATURES.md`.
+//!
+//! The `readme!` line stands for the program in the README.
 //!
 //! The items of the guide are in scope here, also its `use strip_sequencer::*`. A `guide!` line
 //! stands for the statements of the block under that heading, or of a later one if a number
@@ -13,7 +15,9 @@
 
 use smart_leds_trait::{RGB8, RGBW, SmartLedsWrite, White};
 use std::array;
+use std::cell::{Cell, RefCell};
 use std::marker::PhantomData;
+use std::panic;
 use std::sync::Mutex;
 
 /// When every recipe starts. It is a second before 2^32 ms, so if the time were cut to 32 bits
@@ -93,7 +97,59 @@ async fn with_timeout<F: Future>(_timeout: Duration, future: F) -> Result<F::Out
     Ok(future.await)
 }
 
-// What the text says
+// The README
+
+/// The program in the README, on a clock that moves only while it sleeps.
+mod readme {
+    use super::*;
+
+    thread_local! {
+        static NOW: Cell<u64> = const { Cell::new(START) };
+        /// The color of the first pixel in each frame, and when it was sent.
+        static FRAMES: RefCell<Vec<(u64, [u8; 3])>> = const { RefCell::new(Vec::new()) };
+    }
+
+    fn millis() -> u64 {
+        NOW.get()
+    }
+
+    fn sleep_ms(ms: u32) {
+        NOW.set(NOW.get() + u64::from(ms));
+    }
+
+    fn wait_for_event() {
+        panic!("a blink always has a next change");
+    }
+
+    /// Ends the program after a few frames, because it never returns.
+    fn write_to_strip(pixels: &[[u8; 3]; PIXELS]) {
+        assert_eq!(*pixels, [pixels[0]; PIXELS]);
+        FRAMES.with_borrow_mut(|frames| frames.push((millis() - START, pixels[0])));
+        if FRAMES.with_borrow(Vec::len) == 5 {
+            panic::resume_unwind(Box::new(()));
+        }
+    }
+
+    readme!();
+
+    #[test]
+    fn the_program_draws_a_frame_every_500_ms_by_turns_red_and_black() {
+        // If it ended for any other reason, there are too few frames.
+        let _ = panic::catch_unwind(|| main());
+        assert_eq!(
+            FRAMES.take(),
+            [
+                (0, RED),
+                (500, BLACK),
+                (1000, RED),
+                (1500, BLACK),
+                (2000, RED)
+            ]
+        );
+    }
+}
+
+// What the guide says
 
 /// The type that the guide shows is the one in the crate.
 const _: fn(ColorFn) -> strip_sequencer::ColorFn = |color_fn| color_fn;

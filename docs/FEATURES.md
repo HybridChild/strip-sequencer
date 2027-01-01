@@ -236,7 +236,7 @@ Calling `play()` while playing or `pause()` while paused changes nothing, so a r
 Three calls read a sequencer back:
 
 - `is_playing()` is whether the playhead follows the clock.
-- `playhead(now)` is where it stands. In an endless sequence that is the position within the loop, so after `seek(5000)` on a loop of 1000 ms it reads 0.
+- `playhead(now)` is where it is. In an endless sequence that is the position within the loop, so after `seek(5000)` on a loop of 1000 ms it reads 0.
 - `sample(now)` is the color at the playhead, before brightness and gamma, and how long it stays.
 
 ## The clock
@@ -481,7 +481,7 @@ These help inside one. None of them divides, which matters on a Cortex-M0, where
 
 | Function | Returns |
 |----------|---------|
-| `hash(x)` | A `u32` that looks random, and is always the same for the same `x`. `hash(index.into()) % span` scatters pixels evenly. |
+| `hash(x)` | A `u32` that looks random, and is always the same for the same `x`. `hash(index.into()) % span` scatters pixels evenly, and does not divide either if `span` is a constant power of two. |
 | `lerp(a, b, t)` | A `u16` between two others, as `Color::lerp()` does for colors. |
 | `transition.ease(t)` | `t` along the curve of a [transition](#transitions). |
 

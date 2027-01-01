@@ -22,6 +22,8 @@ has_target() {
 
 step_fmt() {
     cargo fmt --all -- --check
+    # Part of no target, so cargo does not find it
+    rustfmt --check --edition 2024 tests/docs/harness.rs
     (cd tools/binary-analyzer/test-binary && cargo fmt -- --check)
 }
 

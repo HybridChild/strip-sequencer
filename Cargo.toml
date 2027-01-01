@@ -19,3 +19,7 @@ defmt = ["dep:defmt"]
 
 [dependencies]
 defmt = { version = "1.0.1", optional = true }
+
+[dev-dependencies]
+# For the crate that tests/docs.rs builds offline
+smart-leds-trait = "0.3"

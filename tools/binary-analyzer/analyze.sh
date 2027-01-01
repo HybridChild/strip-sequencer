@@ -5,8 +5,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/test-binary"
 
-# Panics, 64-bit division and soft-float routines
-FORBIDDEN='core::panicking|__aeabi_u?ldivmod|__u?divmoddi4|__u?divdi3|__u?moddi3|[ui]64_div_rem|__aeabi_[fd]|__aeabi_u?[il]2[fd]|__(add|sub|mul|div|neg|pow[a-z]*|cmp|eq|ne|lt|le|gt|ge|unord)[sd]f[0-9]|__(float|fix|extend|trunc)[a-z]*[sd]f'
+# Panics, `memmove()`, 64-bit division and soft-float routines
+FORBIDDEN='core::panicking|memmove|__aeabi_u?ldivmod|__u?divmoddi4|__u?divdi3|__u?moddi3|[ui]64_div_rem|__aeabi_[fd]|__aeabi_u?[il]2[fd]|__(add|sub|mul|div|neg|pow[a-z]*|cmp|eq|ne|lt|le|gt|ge|unord)[sd]f[0-9]|__(float|fix|extend|trunc)[a-z]*[sd]f'
 
 rustup component add llvm-tools
 NM="$(rustc --print sysroot)/lib/rustlib/$(rustc --print host-tuple)/bin/llvm-nm"

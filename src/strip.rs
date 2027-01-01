@@ -111,20 +111,16 @@ impl<const PIXELS: usize, const SEGMENTS: usize> Strip<PIXELS, SEGMENTS> {
     /// To change a segment, remove it and add another. The animation carries on, because the
     /// playhead is in the sequencer, but the new segment goes on top.
     pub fn remove(&mut self, sequencer: usize) {
-        // Those that stay move down over those that go.
-        let mut kept = 0;
-        for i in 0..self.len {
-            let Some(&segment) = self.segments.get(i) else {
-                break;
-            };
+        // Never move them down within the array: a copy whose ends may overlap links `memmove()`,
+        // which is 1.3 KB. This takes a `memcpy()`, which nearly every program has already.
+        let (segments, len) = (self.segments, self.len);
+        self.len = 0;
+        for &segment in segments.iter().take(len) {
             if segment.sequencer != sequencer {
-                if let Some(slot) = self.segments.get_mut(kept) {
-                    *slot = segment;
-                }
-                kept += 1;
+                // There is room, because they all fitted before.
+                let _ = self.add(segment);
             }
         }
-        self.len = kept;
     }
 
     /// Removes every segment. The brightness stays.

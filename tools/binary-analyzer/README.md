@@ -1,6 +1,6 @@
 # binary-analyzer
 
-Checks that nothing in the library links a panic, a soft-float routine or a 64-bit division. All three cost flash, the last two are slow as well, and a panic would be a way for the frame loop to fail. [DESIGN.md](../../docs/DESIGN.md#the-rust-around-it) gives the reasons.
+Checks that nothing in the library links a panic, a soft-float routine, a 64-bit division or `memmove()`. All four cost flash, and `memmove()` is 1.3 KB. Soft-float routines and 64-bit divisions are slow as well, and a panic would be a way for the frame loop to fail. [DESIGN.md](../../docs/DESIGN.md#the-rust-around-it) says what the library does instead.
 
 ```bash
 ./analyze.sh

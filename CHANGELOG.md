@@ -17,3 +17,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `Strip`, which holds the segments. `render()` draws them into an array of pixels, with white or without, and returns how long the picture stays as it is. `finished()` says when a finite sequence has landed on every pixel, `set_brightness()` dims the strip evenly to the eye, and `add()` returns `StripFull` when there is no room for another segment.
 - `hash()`, which gives a `ColorFn` numbers that look random and are the same in every frame.
 - `Transition`, the curve of a fade. `ease()` applies it to a value of your own.
+- Examples for a NUCLEO-H753ZI on Embassy, with a driver that sends the pixels to a WS2812 or SK6812 strip from a UART.

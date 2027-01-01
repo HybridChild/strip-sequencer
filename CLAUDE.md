@@ -14,6 +14,7 @@ Each fact has one home. Correct it there rather than restating it elsewhere, thi
 | rustdoc | The contract of a single declaration, and the reason behind it | changing that declaration |
 | [tools/binary-analyzer/README.md](tools/binary-analyzer/README.md) | What the library must never link, and how that is checked | adding a public function |
 | [tools/benchmark/README.md](tools/benchmark/README.md) | How the cycles of a frame are measured | changing the pixel loop |
+| [examples/README.md](examples/README.md) | The programs for a real strip, and how to run them | changing an example |
 | [reports/](reports/) | What the crate costs in flash, RAM and cycles, written by the two tools | quoting a number |
 | [CHANGELOG.md](CHANGELOG.md) | User-visible changes, under `[Unreleased]` until a release | finishing a user-visible change |
 

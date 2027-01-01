@@ -88,3 +88,25 @@ jobs:
           targets: thumbv6m-none-eabi,thumbv7em-none-eabihf
 
       - run: scripts/ci-local analyzer
+
+  examples:
+    name: Examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: thumbv7em-none-eabihf
+
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            examples/nucleo-h753zi/target
+          key: ${{ runner.os }}-examples-${{ hashFiles('examples/nucleo-h753zi/Cargo.toml') }}
+
+      - run: scripts/ci-local examples

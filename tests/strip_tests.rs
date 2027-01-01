@@ -437,6 +437,18 @@ fn a_loop_that_sleeps_on_the_hold_sees_a_segment_finish_that_runs_past_the_end()
     assert_eq!(now, 100 + 3 * 50);
 }
 
+#[test]
+fn a_segment_with_no_pixel_on_the_strip_has_finished_as_soon_as_it_plays() {
+    // It holds forever from the start, so a loop that sleeps on that would not ask again later.
+    let seqs = playing([&FLASH]);
+    for pixels in [4..4, PIXELS..PIXELS + 3, PIXELS + 1..PIXELS + 4] {
+        let mut strip: Strip<PIXELS> = Strip::new();
+        strip.add(Segment::new(pixels.clone(), 0)).unwrap();
+        assert_eq!(draw(&strip, &seqs, 0).1, Hold::Forever, "{pixels:?}");
+        assert!(strip.finished(0, &seqs, 0), "{pixels:?}");
+    }
+}
+
 // Brightness, gamma and the bytes
 
 /// The byte for a level of 0 to 255, worked out in floating point and not from the table.

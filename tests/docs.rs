@@ -1,9 +1,9 @@
-//! Compiles every `rust` block of `docs/FEATURES.md`, runs the recipes, and checks what the text
-//! says about them.
+//! Compiles every `rust` block of `README.md` and `docs/FEATURES.md`, runs the program of the one
+//! and the recipes of the other, and checks what the text says about them.
 //!
-//! Nothing here is a copy of the guide. Its code goes into a crate of its own together with
-//! `docs/harness.rs`, which holds the tests and supplies what the guide leaves to the reader, such
-//! as the function that reads the clock.
+//! Nothing here is a copy of a document. The code goes into a crate of its own together with
+//! `docs/harness.rs`, which holds the tests and supplies what the documents leave to the reader,
+//! such as the function that reads the clock.
 
 use std::collections::HashMap;
 use std::{env, fs, path::Path, process::Command};
@@ -87,16 +87,26 @@ fn split<'a>(lines: impl Iterator<Item = &'a str>) -> (String, String) {
     (items, statements)
 }
 
-/// The source of the crate: the harness with the statements that it names put in their places,
-/// then the items of the guide, and then a function for each block.
-fn source(harness: &str, blocks: &[Block]) -> String {
+/// The source of the crate: the harness with the program of the README and the statements that it
+/// names put in their places, then the items of the guide, and then a function for each block.
+fn source(harness: &str, readme: &[Block], blocks: &[Block]) -> String {
+    let [program] = readme else {
+        panic!("the README has {} programs", readme.len());
+    };
+    assert_eq!(
+        program.statements, "",
+        "the README has code outside `main()`"
+    );
+    assert!(harness.contains("readme!();"));
+    let program = format!("// README.md:{}\n{}", program.line, program.items);
+
     let setup = &blocks
         .iter()
         .find(|block| block.heading == "Setup")
         .expect("the guide has no Setup")
         .statements;
 
-    let mut harness = harness.to_string();
+    let mut harness = harness.replace("readme!();", &program);
     let mut guide = String::new();
     let mut blocks_under = HashMap::new();
     for block in blocks {
@@ -125,8 +135,9 @@ fn source(harness: &str, blocks: &[Block]) -> String {
 }
 
 #[test]
-fn the_code_in_the_guide_compiles_and_does_what_the_text_says() {
+fn the_code_in_the_documents_compiles_and_does_what_the_text_says() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = fs::read_to_string(root.join("README.md")).unwrap();
     let guide = root.join("docs/FEATURES.md");
     let markdown = fs::read_to_string(&guide).unwrap();
     let harness = fs::read_to_string(root.join("tests/docs/harness.rs")).unwrap();
@@ -135,7 +146,7 @@ fn the_code_in_the_guide_compiles_and_does_what_the_text_says() {
     fs::create_dir_all(&package).unwrap();
     fs::write(
         package.join("lib.rs"),
-        source(&harness, &rust_blocks(&markdown))
+        source(&harness, &rust_blocks(&readme), &rust_blocks(&markdown))
             + &format!("\nconst GUIDE: &str = include_str!({guide:?});\n"),
     )
     .unwrap();
@@ -170,7 +181,7 @@ strip-sequencer = {{ path = {root:?} }}
     assert!(
         output.status.success(),
         "the line numbers are those of {}, where a comment above each block names its line in the \
-         guide\n{}{}",
+         document\n{}{}",
         package.join("lib.rs").display(),
         String::from_utf8_lossy(&output.stderr),
         String::from_utf8_lossy(&output.stdout),

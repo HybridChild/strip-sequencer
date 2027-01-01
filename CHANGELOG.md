@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-01
+
+The first release.
+
 ### Added
 
 - `Color`, with 16 bits for each of red, green, blue and white. `Color::rgb()`, `rgbw()`, `rgb8()` and `hsv()` make one, and `Color::lerp()` blends two.
@@ -17,4 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `Strip`, which holds the segments. `render()` draws them into an array of pixels, with white or without, and returns how long the picture stays as it is. `finished()` says when a finite sequence has landed on every pixel, `set_brightness()` dims the strip evenly to the eye, and `add()` returns `StripFull` when there is no room for another segment.
 - `hash()`, which gives a `ColorFn` numbers that look random and are the same in every frame.
 - `Transition`, the curve of a fade. `ease()` applies it to a value of your own.
+- A `defmt` feature, with which everything the crate returns can be logged.
 - Examples for a NUCLEO-H753ZI on Embassy, with a driver that sends the pixels to a WS2812 or SK6812 strip from a UART.
+
+[Unreleased]: https://github.com/HybridChild/strip-sequencer/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/HybridChild/strip-sequencer/releases/tag/v0.1.0
